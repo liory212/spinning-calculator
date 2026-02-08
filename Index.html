@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מחשבון כיוון אופניים מקצועי</title>
+    <style>
+        :root {
+            --primary: #d32f2f; /* אדום חזק */
+            --secondary: #424242;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --illustration-bg: #eef2f5;
+            --skin-tone: #ffab91; /* צבע גוף */
+            --body-color: #546e7a; /* צבע ביגוד */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            padding: 30px;
+            max-width: 550px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        /* --- עיצוב הבורר --- */
+        .bike-selector {
+            background: #ffebee;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border: 1px solid #ffcdd2;
+        }
+
+        .bike-selector label {
+            color: var(--primary);
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            display: block;
+            font-weight: bold;
+        }
+
+        select {
+            width: 100%; padding: 12px;
+            border: 1px solid #ccc; border-radius: 8px;
+            font-size: 16px; background-color: #fff;
+            margin-bottom: 5px;
+        }
+
+        /* --- עיצוב האיורים (SVG) --- */
+        .illustration-box {
+            background: var(--illustration-bg);
+            border: 1px solid #dce4ec;
+            border-radius: 12px;
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        
+        svg {
+            max-width: 100%;
+            height: 180px; /* גובה קבוע לאיור */
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* טקסט בתוך ה-SVG */
+        text {
+            font-family: sans-serif;
+            font-weight: bold;
+            pointer-events: none; 
+        }
+
+        .form-group { 
+            margin-bottom: 30px; 
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+        
+        label { 
+            display: block; 
+            margin-bottom: 10px; 
+            font-weight: bold; 
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .hint {
+            font-size: 0.9em;
+            color: #555;
+            display: block;
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 4px;
+            border-right: 4px solid var(--secondary);
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        input {
+            width: 100%; padding: 14px;
+            border: 1px solid #ccc; border-radius: 8px;
+            font-size: 16px; box-sizing: border-box;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.1);
+        }
+
+        button {
+            width: 100%; padding: 16px;
+            background-color: var(--primary); color: white;
+            border: none; border-radius: 8px;
+            font-size: 1.2em; font-weight: bold; cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        button:hover { background-color: #b71c1c; }
+
+        /* --- אזור התוצאות --- */
+        #results {
+            margin-top: 30px; display: none;
+            background: #fff; border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 1px solid #eee;
+        }
+        
+        .results-header {
+            background: var(--primary); color: white;
+            padding: 15px; text-align: center;
+            font-size: 1.2em; font-weight: bold;
+        }
+
+        .result-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px; border-bottom: 1px solid #eee;
+        }
+        .result-row:last-child { border-bottom: none; }
+        .res-label { font-size: 1.1em; color: var(--secondary); }
+        .res-value { font-size: 1.8em; font-weight: bold; color: var(--primary); }
+        .res-unit { font-size: 0.7em; color: #999; margin-right: 5px; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>מחשבון כיוון אופניים</h1>
+
+    <div class="bike-selector">
+        <label for="bikeModel">בחר דגם אופניים:</label>
+        <select id="bikeModel" onchange="updateUI()">
+            <option value="startrac">Star Trac Spinner Pro (סטודיו הבית)</option>
+            <option value="generic">אופניים כלליים (תוצאה בס"מ)</option>
+        </select>
+        <div id="model-note" class="hint" style="background:none; border:none; margin:0; padding:0;">
+            התוצאות יותאמו ספציפית למידות האותיות של Star Trac.
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>1. גובה מפשעה (Inseam):</label>
+        <div class="illustration-box">
+            <svg viewBox="0 0 250 200" xmlns="http://www.w3.org/2000/svg">
+                <rect x="0" y="180" width="250" height="20" fill="#e0e0e0"/>
+                <g fill="var(--body-color)">
+                    <path d="M90 180 L90 80 Q90 60 110 60 L140 60 Q160 60 160 80 L160 180 L135 180 L135 100 L115 100 L115 180 Z" />
+                    <path d="M95 60 L155 60 L165 10 L85 10 Z" fill="#455a64"/>
+                </g>
+                <rect x="110" y="60" width="30" height="45" fill="#d32f2f" stroke="#b71c1c" stroke-width="2"/>
+                <text x="125" y="85" font-size="12" fill="white" text-anchor="middle">ספר</text>
+                <line x1="80" y1="180" x2="80" y2="60" stroke="#d32f2f" stroke-width="3" stroke-dasharray="6,3"/>
+                <path d="M75 70 L80 60 L85 70 L75 70" fill="#d32f2f"/>
+                <path d="M75 170 L80 180 L85 170 L75 170" fill="#d32f2f"/>
+                <text x="70" y="120" font-size="14" fill="#d32f2f" text-anchor="end" font-weight="bold">מדידה מהרצפה</text>
+                <text x="70" y="135" font-size="14" fill="#d32f2f" text-anchor="end" font-weight="bold">עד קצה הספר</text>
+            </svg>
+        </div>
+        <span class="hint">עמוד יחף. שים ספר קשיח בין הרגליים והדק אותו למעלה למפשעה. מדוד מהרצפה ועד הקצה העליון של הספר.</span>
+        <input type="number" id="inseam" placeholder="הכנס גובה בס״מ (למשל: 80)">
+    </div>
+
+    <div class="form-group">
+        <label>2. אורך אמה (Forearm):</label>
+        <div class="illustration-box">
+            <svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 100 C20 80, 50 80, 70 80 C100 80, 110 90, 110 105 C110 120, 90 125, 70 125 L40 125 C30 125, 20 115, 20 100 Z" fill="#78909c"/>
+                <rect x="60" y="125" width="20" height="25" fill="#cfd8dc"/>
+                <text x="65" y="145" font-size="12" fill="#546e7a" text-anchor="middle">מושב</text>
+
+                <g transform="translate(30, -5)">
+                    <path d="M55 35 Q 50 65 55 95" stroke="var(--skin-tone)" stroke-width="24" stroke-linecap="round" fill="none"/>
+                    <circle cx="55" cy="95" r="14" fill="var(--skin-tone)"/>
+                    <path d="M55 95 Q 120 95 185 92" stroke="var(--skin-tone)" stroke-width="20" stroke-linecap="round" fill="none"/>
+                    <path d="M185 92 Q 205 90 220 88 L 235 88" stroke="var(--skin-tone)" stroke-width="12" stroke-linecap="round" fill="none"/>
+                    <circle cx="235" cy="88" r="6" fill="#d32f2f"/>
+                </g>
+                
+                <line x1="85" y1="30" x2="265" y2="30" stroke="#d32f2f" stroke-width="3" stroke-dasharray="6,3"/>
+                <text x="175" y="20" font-size="14" fill="#d32f2f" text-anchor="middle" font-weight="bold">מדידה: מרפק עד קצה אצבע</text>
+                
+                <line x1="85" y1="30" x2="85" y2="80" stroke="#cfd8dc" stroke-width="2"/>
+                <line x1="265" y1="30" x2="265" y2="75" stroke="#cfd8dc" stroke-width="2"/>
+                <text x="85" y="115" font-size="12" fill="white" text-anchor="middle">מרפק</text>
+            </svg>
+        </div>
+        <span class="hint">כמו בבדיקה על האופניים: הנח מרפק על משטח (המדמה את קצה המושב), ומדוד מהמרפק ועד קצה האצבע האמצעית כשהיד ישרה.</span>
+        <input type="number" id="forearm" placeholder="הכנס אורך בס״מ (למשל: 45)">
+    </div>
+
+    <div class="form-group">
+        <label>3. בדיקת גמישות:</label>
+        <div class="illustration-box">
+            <svg viewBox="0 0 250 200" xmlns="http://www.w3.org/2000/svg">
+                <rect x="0" y="180" width="250" height="20" fill="#e0e0e0"/>
+                
+                <g fill="var(--body-color)">
+                    <path d="M165 180 L155 80 L185 80 L195 180 Z" />
+                    <path d="M155 80 C 140 80, 115 90, 110 120" stroke="var(--body-color)" stroke-width="30" stroke-linecap="round" fill="none"/>
+                    <circle cx="110" cy="145" r="16" />
+                    <path d="M115 120 L115 175" stroke="#d32f2f" stroke-width="18" stroke-linecap="round" fill="none"/>
+                </g>
+
+                <text x="40" y="130" font-size="14" fill="#d32f2f" font-weight="bold">הידיים מגיעות?</text>
+                
+                <path d="M80 140 Q 95 160, 105 170" stroke="#d32f2f" stroke-width="2" stroke-dasharray="4" fill="none" />
+                <polygon points="105,170 100,165 102,160" fill="#d32f2f"/>
+
+                <line x1="140" y1="130" x2="210" y2="130" stroke="#cfd8dc" stroke-width="2"/>
+                <text x="215" y="135" font-size="12" fill="#78909c">ברכיים</text>
+                <line x1="140" y1="180" x2="200" y2="180" stroke="#cfd8dc" stroke-width="2"/>
+                <text x="205" y="185" font-size="12" fill="#78909c">רצפה</text>
+            </svg>
+        </div>
+        <span class="hint">עמוד ברגליים ישרות ונסה לגעת ברצפה.</span>
+        <select id="flexibility">
+            <option value="low">מגיעות רק עד הברכיים (גמישות נמוכה)</option>
+            <option value="medium" selected>מגיעות עד אמצע השוק (גמישות בינונית)</option>
+            <option value="high">מגיעות עד הרצפה (גמישות גבוהה)</option>
+        </select>
+    </div>
+
+    <button onclick="calculateFit()">חשב לי כיוון לאופניים</button>
+
+    <div id="results">
+        <div class="results-header">הכיוון המומלץ שלך</div>
+        
+        <div class="result-row">
+            <span class="res-label">גובה מושב:</span>
+            <div>
+                <span class="res-value" id="val-saddle">-</span>
+                <span class="res-unit" id="unit-saddle"></span>
+            </div>
+        </div>
+
+        <div class="result-row">
+            <span class="res-label">גובה כידון:</span>
+            <div>
+                <span class="res-value" id="val-bar">-</span>
+                <span class="res-unit" id="unit-bar"></span>
+            </div>
+        </div>
+
+        <div class="result-row">
+            <span class="res-label">מרחק מושב (Reach):</span>
+            <div>
+                <span class="res-value" id="val-reach">-</span>
+                <span class="res-unit" id="unit-reach"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- מאגר נתוני האופניים ---
+    const BIKE_DB = {
+        'startrac': {
+            type: 'letters',
+            note: 'מותאם ל-Star Trac Spinner Pro (גובה A=88 ס"מ)',
+            config: {
+                saddle_A_height_floor: 88,    
+                saddle_step_cm: 1.5,          
+                handlebar_A_height_floor: 102, 
+                handlebar_step_cm: 1.5,        
+                reach_0_dist: 46,             
+                reach_step_cm: 2.54,
+                bb_height_est: 32 
+            }
+        },
+        'generic': {
+            type: 'cm',
+            note: 'חישוב גנרי בסנטימטרים (מדוד באופניים עם מטר)',
+            config: {
+                bb_height_est: 0
+            }
+        }
+    };
+
+    const LETTERS = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"];
+
+    function updateUI() {
+        const model = document.getElementById('bikeModel').value;
+        const note = BIKE_DB[model].note;
+        document.getElementById('model-note').innerText = note;
+        document.getElementById('results').style.display = 'none';
+    }
+
+    function calculateFit() {
+        const modelKey = document.getElementById('bikeModel').value;
+        const inseam = parseFloat(document.getElementById('inseam').value);
+        const forearm = parseFloat(document.getElementById('forearm').value);
+        const flex = document.getElementById('flexibility').value;
+        
+        if (!inseam || !forearm) {
+            alert("נא למלא את כל הנתונים");
+            return;
+        }
+
+        const bike = BIKE_DB[modelKey];
+        const conf = bike.config;
+
+        if (bike.type === 'letters') {
+            // Star Trac Logic
+            const lemond_val = inseam * 0.883; 
+            const target_saddle_floor = lemond_val + conf.bb_height_est; 
+            let saddle_clicks = Math.round((target_saddle_floor - conf.saddle_A_height_floor) / conf.saddle_step_cm);
+            
+            if (saddle_clicks < 0) saddle_clicks = 0;
+            if (saddle_clicks >= LETTERS.length) saddle_clicks = LETTERS.length - 1;
+            
+            const target_reach = forearm + 5; 
+            let reach_clicks = (target_reach - conf.reach_0_dist) / conf.reach_step_cm;
+            let reach_final = (Math.round(reach_clicks * 2) / 2).toFixed(1);
+            if (reach_final < 0) reach_final = "0";
+
+            let target_bar_floor = target_saddle_floor;
+            if (flex === 'low') target_bar_floor += 4; 
+            else if (flex === 'high') target_bar_floor -= 2; 
+
+            let bar_clicks = Math.round((target_bar_floor - conf.handlebar_A_height_floor) / conf.handlebar_step_cm);
+            if (bar_clicks < 0) bar_clicks = 0;
+            if (bar_clicks >= LETTERS.length) bar_clicks = LETTERS.length - 1;
+
+            document.getElementById('val-saddle').innerText = LETTERS[saddle_clicks];
+            document.getElementById('unit-saddle').innerText = "(אות)";
+            document.getElementById('val-bar').innerText = LETTERS[bar_clicks];
+            document.getElementById('unit-bar').innerText = "(אות)";
+            document.getElementById('val-reach').innerText = reach_final;
+            document.getElementById('unit-reach').innerText = "(מספר)";
+
+        } else {
+            // Generic Logic
+            const saddleHeight = (inseam * 0.883).toFixed(1);
+            const reach = (forearm + 5).toFixed(1);
+            
+            let barText = "גובה זהה למושב";
+            if (flex === "low") barText = "+4 ס״מ מעל המושב";
+            else if (flex === "high") barText = "-2 ס״מ מתחת למושב";
+
+            document.getElementById('val-saddle').innerText = saddleHeight;
+            document.getElementById('unit-saddle').innerText = "ס״מ (מציר הפדל)";
+            document.getElementById('val-bar').innerText = barText;
+            document.getElementById('unit-bar').innerText = "";
+            document.getElementById('val-reach').innerText = reach;
+            document.getElementById('unit-reach').innerText = "ס״מ (מאף המושב לכידון)";
+        }
+
+        document.getElementById('results').style.display = 'block';
+        document.getElementById('results').scrollIntoView({behavior: "smooth"});
+    }
+</script>
+
+</body>
+</html>
